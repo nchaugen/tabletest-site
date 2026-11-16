@@ -32,14 +32,13 @@ for i in "${!REPOS[@]}"; do
     echo "  → $repo"
 
     releases=$(gh api "repos/$repo/releases?per_page=100" \
-        --jq '[.[] | select(.tag_name | startswith("tabletest-parser") | not) | {tagName: .tag_name, name: .name, body: (.body // "")}]' \
-        2>/dev/null || echo '[]')
+        --jq '[.[] | select(.tag_name | startswith("tabletest-parser") | not) | {tagName: .tag_name, name: .name, body: (.body // "")}]')
 
     # Replace publishedAt with the tag's commit date for accuracy
     enriched='[]'
     while IFS= read -r release; do
         tagName=$(echo "$release" | jq -r '.tagName')
-        tagDate=$(gh api "repos/$repo/commits/$tagName" --jq '.commit.committer.date' 2>/dev/null || echo "")
+        tagDate=$(gh api "repos/$repo/commits/$tagName" --jq '.commit.committer.date')
         release=$(echo "$release" | jq --arg d "${tagDate:-1970-01-01T00:00:00Z}" '. + {publishedAt: $d}')
         enriched=$(jq -n --argjson a "$enriched" --argjson b "$release" '$a + [$b]')
     done < <(echo "$releases" | jq -c '.[]')

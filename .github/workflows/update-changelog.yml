@@ -9,6 +9,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: update-site-from-releases
+  cancel-in-progress: false
+
 jobs:
   update:
     runs-on: ubuntu-24.04
