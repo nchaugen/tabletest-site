@@ -57,8 +57,9 @@ esac
 read -r _ newest repo <<< "$(newest_release)"
 
 if [ "$announced" != "$newest" ]; then
-    echo "The banner announces $announced, but $repo $newest is the newest release." >&2
-    echo "Rewrite the banner message and key in hugo.yaml, or accept the older news deliberately." >&2
+    printf '%s%s\n' \
+        "::error file=hugo.yaml,title=Stale release banner::The banner announces $announced, but $repo $newest is the newest release.%0A" \
+        "Rewrite the banner message and key in hugo.yaml, or accept the older news deliberately." >&2
     failed=true
 fi
 
