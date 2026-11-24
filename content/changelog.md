@@ -5,6 +5,25 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-11-24 — TableTest Claude Code Plugin v1.11.0
+
+
+### Changed
+
+- **tabletest-swift**: The skill loads at under a third of its former size (27 kB against 88 kB). A change to the rows of a table that exists needs only that part. The table-design rules move to `references/table-design.md`, which the skill reads in full before it writes a new table, converts a test, or adds or removes a column
+- **tabletest-swift**: The examples follow the rules they illustrate: a comparison with a case is a member of the test-local enum, not an expression in the test function; scenario names say where the row stands, not what it does; and a table with nothing for the names to add has no scenario column. The check for a straightforward test function also names `??` and `.map` on a parameter
+- **tabletest-swift**: A rejection that the call returns as a case of its result, not as a thrown error, is one cell of the result column with its data (`restRequired(hours: 10)` beside `fit`), not a column of the data alone
+
+### Added
+
+- **tabletest-swift**: A workflow for changing a table that exists — the new row goes beside its neighbours and takes their form, a missing column makes it a design change, and a case for a `@Test(arguments:)` test goes into its collection, never into a plain `@Test` beside it
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.11.0)
+
+---
+
 ## 2026-11-11 — TableTest Claude Code Plugin v1.10.0
 
 
