@@ -1,0 +1,45 @@
+{{- /* The site's stylesheet and head script, as Hextra's head.html builds them for production. */ -}}
+{{- $mainCss := resources.Get "css/compiled/main.css" -}}
+{{- $customCss := resources.Get "css/custom.css" -}}
+{{- $variablesCss := resources.Get "css/variables.css" | resources.ExecuteAsTemplate "css/variables.css" . -}}
+{{- $styles := slice $variablesCss $mainCss $customCss | resources.Concat "css/compiled/main.css" | minify | fingerprint -}}
+<link href="{{ $styles.RelPermalink }}" rel="stylesheet" integrity="{{ $styles.Data.Integrity }}" />
+{{- $scriptsHead := slice -}}
+{{- range resources.Match "js/head/*.js" -}}
+  {{- $scriptsHead = $scriptsHead | append (resources.ExecuteAsTemplate .Name $ .) -}}
+{{- end -}}
+{{- $scripts := $scriptsHead | resources.Concat "js/main-head.js" | minify | fingerprint -}}
+<script src="{{ $scripts.RelPermalink }}" integrity="{{ $scripts.Data.Integrity }}"></script>
+<script>
+/* One light/dark choice for the site and the spec. The site keeps it in color-theme (light, dark
+   or system); the spec keeps it in tabletest-theme and data-theme. On load the site's choice
+   decides; the spec's own mode button then carries a new choice back to the site. */
+(function () {
+  var root = document.documentElement;
+  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function write(key, value) {
+    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); } catch (e) {}
+  }
+  var theme = read("color-theme");
+  if (theme === "light" || theme === "dark") {
+    root.setAttribute("data-theme", theme);
+    write("tabletest-theme", theme);
+  } else {
+    root.removeAttribute("data-theme");
+    write("tabletest-theme", null);
+  }
+  new MutationObserver(function () {
+    var chosen = root.getAttribute("data-theme");
+    if (chosen && chosen !== read("color-theme")) {
+      write("color-theme", chosen);
+      if (typeof setTheme === "function") setTheme(chosen);
+    }
+  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>
+<style>
+/* --paper is the spec's published page colour: Hextra's own body rule would replace it. */
+body { background: var(--paper); }
+/* Hextra's menu button opens its sidebar, which a spec page does not have. */
+.hextra-hamburger-menu { display: none; }
+</style>

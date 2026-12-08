@@ -6,8 +6,8 @@ on:
   push:
     branches: ["main"]
 
-  # Daily rebuild so the living specs track their product repos (they are
-  # generated from the product test suites at build time, not stored here)
+  # Daily rebuild so the living specs track their products' newest releases
+  # (they are generated from the release's test suite at build time, not stored here)
   schedule:
     - cron: '30 6 * * *'
 
@@ -64,56 +64,60 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '25'
+      # The specs show what users have: each one is built from its product's
+      # newest release, and all four are rendered by one reporter, the release
+      # named in hugo.yaml, so the site's chrome below targets one version.
+      - name: Find the released specs
+        id: released
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          source scripts/releases.sh
+          junit=$(latest_release nchaugen/tabletest tabletest-junit- | cut -f1)
+          parser=$(latest_release nchaugen/tabletest tabletest-parser- | cut -f1)
+          formatter=$(latest_release nchaugen/tabletest-formatter tabletest-formatter- | cut -f1)
+          reporter=$(sed -n 's|^  currentReporterVersion: "\(.*\)"|\1|p' hugo.yaml)
+          for name in junit parser formatter reporter; do
+            [ -n "${!name}" ] || { echo "No release found for $name" >&2; exit 1; }
+            echo "$name=${!name}" >> "$GITHUB_OUTPUT"
+          done
+          echo "Specs from junit $junit, parser $parser, formatter $formatter; reporter $reporter"
       - name: Checkout tabletest-formatter
         uses: actions/checkout@v7
         with:
           repository: nchaugen/tabletest-formatter
+          ref: tabletest-formatter-${{ steps.released.outputs.formatter }}
           path: spec-sources/tabletest-formatter
       - name: Checkout tabletest-reporter
         uses: actions/checkout@v7
         with:
           repository: nchaugen/tabletest-reporter
+          ref: tabletest-reporter-${{ steps.released.outputs.reporter }}
           path: spec-sources/tabletest-reporter
-      - name: Checkout tabletest
+      - name: Checkout tabletest (junit release)
         uses: actions/checkout@v7
         with:
           repository: nchaugen/tabletest
-          path: spec-sources/tabletest
+          ref: tabletest-junit-${{ steps.released.outputs.junit }}
+          path: spec-sources/tabletest-junit
+      - name: Checkout tabletest (parser release)
+        # the parser is a module of the tabletest repo, released under its own tag
+        uses: actions/checkout@v7
+        with:
+          repository: nchaugen/tabletest
+          ref: tabletest-parser-${{ steps.released.outputs.parser }}
+          path: spec-sources/tabletest-parser
       - name: Cache Maven repository
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-spec-${{ hashFiles('spec-sources/**/pom.xml') }}
           restore-keys: ${{ runner.os }}-maven-spec-
-      - name: Generate formatter living spec
-        working-directory: spec-sources/tabletest-formatter
-        run: >
-          mvn -Preport -pl tabletest-formatter-core
-          test org.tabletest:tabletest-reporter-maven-plugin:report
-          --no-transfer-progress
-      - name: Generate reporter living spec (self-hosted)
-        working-directory: spec-sources/tabletest-reporter
-        run: |
-          mvn install -DskipTests --no-transfer-progress
-          mvn -f tabletest-reporter-junit -Preport test --no-transfer-progress
-          mvn -f tabletest-reporter-core -Preport test org.tabletest:tabletest-reporter-maven-plugin:report --no-transfer-progress
-      - name: Generate core living docs
-        working-directory: spec-sources/tabletest
-        run: >
-          mvn -Preport -pl tabletest-junit
-          test org.tabletest:tabletest-reporter-maven-plugin:report
-          --no-transfer-progress
-      - name: Generate parser living spec
-        # the parser is a module of the tabletest repo — same checkout as core
-        working-directory: spec-sources/tabletest
-        run: >
-          mvn -Preport -pl tabletest-parser
-          test org.tabletest:tabletest-reporter-maven-plugin:report
-          --no-transfer-progress
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
       - name: Build with Hugo
+        # Before the specs: it writes the include files of public/spec-chrome/
         env:
           # For maximum backward compatibility with Hugo modules
           HUGO_ENVIRONMENT: production
@@ -122,13 +126,51 @@ jobs:
           hugo \
             --gc --minify \
             --baseURL "${{ steps.pages.outputs.base_url }}/"
+      - name: Set the reporter options
+        # One reporter for every spec. The repos name its version property in two
+        # ways, so both are set. The include files put the site's top bar, look
+        # and search on every spec page.
+        run: |
+          reporter=${{ steps.released.outputs.reporter }}
+          chrome="$GITHUB_WORKSPACE/public/spec-chrome"
+          {
+            echo "REPORTER=$reporter"
+            echo "REPORTER_OPTIONS=--no-transfer-progress -Dversion.tabletest-reporter=$reporter -Dversion.tabletest.reporter=$reporter -Dtabletest.report.siteHead=$chrome/head.html -Dtabletest.report.siteHeader=$chrome/header.html -Dtabletest.report.siteFooter=$chrome/footer.html"
+          } >> "$GITHUB_ENV"
+      - name: Generate formatter living spec
+        working-directory: spec-sources/tabletest-formatter
+        run: >
+          mvn -Preport -pl tabletest-formatter-core
+          test org.tabletest:tabletest-reporter-maven-plugin:$REPORTER:report
+          $REPORTER_OPTIONS
+      - name: Generate reporter living spec (self-hosted)
+        # Built at the release named in hugo.yaml, so the tool is that release too
+        working-directory: spec-sources/tabletest-reporter
+        run: |
+          mvn install -DskipTests --no-transfer-progress
+          mvn -f tabletest-reporter-junit -Preport test --no-transfer-progress
+          mvn -f tabletest-reporter-core -Preport test org.tabletest:tabletest-reporter-maven-plugin:$REPORTER:report $REPORTER_OPTIONS
+      - name: Generate core living docs
+        working-directory: spec-sources/tabletest-junit
+        run: >
+          mvn -Preport -pl tabletest-junit
+          test org.tabletest:tabletest-reporter-maven-plugin:$REPORTER:report
+          $REPORTER_OPTIONS
+      - name: Generate parser living spec
+        working-directory: spec-sources/tabletest-parser
+        run: >
+          mvn -Preport -pl tabletest-parser
+          test org.tabletest:tabletest-reporter-maven-plugin:$REPORTER:report
+          $REPORTER_OPTIONS
       - name: Add living specs
         run: |
           mkdir -p public/spec
           cp -r spec-sources/tabletest-formatter/tabletest-formatter-core/target/generated-docs/tabletest public/spec/formatter
           cp -r spec-sources/tabletest-reporter/tabletest-reporter-core/target/generated-docs/tabletest public/spec/reporter
-          cp -r spec-sources/tabletest/tabletest-junit/target/generated-docs/tabletest public/spec/junit
-          cp -r spec-sources/tabletest/tabletest-parser/target/generated-docs/tabletest public/spec/parser
+          cp -r spec-sources/tabletest-junit/tabletest-junit/target/generated-docs/tabletest public/spec/junit
+          cp -r spec-sources/tabletest-parser/tabletest-parser/target/generated-docs/tabletest public/spec/parser
+          # the include files are parts of the spec pages now, not pages of the site
+          rm -rf public/spec-chrome
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
