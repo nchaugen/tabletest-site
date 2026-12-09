@@ -5,6 +5,83 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-08 — TableTest Formatter 1.1.4
+
+### Changed
+- Uses tabletest-parser 1.3.0 (was 1.2.1), which keeps a set as written
+### Fixed
+- A table with CRLF line endings keeps them: formatted rows came back with LF, while comment and blank lines kept CRLF
+- A set keeps an element written twice: `{a, a, b}` became `{a, b}`, so formatting changed the text and not only its whitespace.
+- Column widths now follow Unicode data and count each visible character once: flags, emoji joined with a zero-width joiner, emoji with a skin tone and keycaps take two columns (a joined family took six); text-style symbols such as ☀ take one; format characters such as the soft hyphen take none; Tangut, Nüshu and newer kana take two
+
+[GitHub Release](https://github.com/nchaugen/tabletest-formatter/releases/tag/tabletest-formatter-1.1.4)
+
+---
+
+## 2026-12-08 — TableTest 1.2.3
+
+### Changed
+- Uses tabletest-parser 1.3.0 (was 1.2.1), which brings the control-character fix below
+### Fixed
+- Control characters such as vertical tab now count as whitespace everywhere, not only when trimming a value: a comment line can be indented with one, and one before or after a quoted value or a list no longer turns the cell into text or a parse error
+- A missing `@TableTest(resource = ...)` file now fails with a `TableTestException` naming the file and where it was searched, instead of a raw `NullPointerException`
+### Documented
+- The iteration order of a `List`, `Set`, or `Map` parameter is the order written in the cell — stated in USERGUIDE.md and published as a specification rule
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest/releases/tag/tabletest-junit-1.2.3)
+
+---
+
+## 2026-12-08 — TableTest Reporter 1.6.0
+
+
+### Added
+- A site that hosts the HTML report can add its own stylesheets and scripts to every page, with
+  `site.stylesheets` and `site.scripts` in `tabletest-reporter.yaml`. A relative address resolves
+  against the report root, so a page at any depth loads the same file. The stylesheets follow the
+  reporter's own style, and the scripts end the page. The reporter's buttons, search boxes and
+  keyboard-help dialog keep their shape under a site's CSS reset, and the reporter's own rules reach
+  only the report, so they do not restyle the site's header or footer.
+- `site.themeToggle: false` leaves out the reporter's light/dark button, for a site that brings its
+  own. The page still applies the reader's last choice, through the `data-theme` attribute and the
+  `tabletest-theme` key in `localStorage`.
+- The README names the custom properties that hold the report's colours and type, such as
+  `--paper` and `--accent`, so a site's stylesheet can use them. Their names are now a contract.
+- Three template blocks, `site_head`, `site_header` and `site_footer`, in each HTML page template.
+- `site.head`, `site.header` and `site.footer` name files of plain HTML that the reporter inserts at
+  the end of the head, the start of the body and the end of the body of every HTML page. A file can
+  ask for `$root` (the path from the page up to the report root) and `$path` (the page's own
+  path), which the reporter fills in for each page. The page's margins sit inside `<main>`, so a
+  header file can span the full width of the page.
+- Each HTML page says what it is on its `<html>` element: `data-page-kind`, `data-page-id`,
+  `data-page-path` and, where the input names one, `data-page-variant`. Each section of a
+  single-file report carries the same attributes. The ID comes from the test
+  (`<className>#<methodName>` for a table), so it stays the same when a title changes. The pages
+  of overloaded methods share an ID, and the JUnit extension writes each overload's parameter
+  types as its variant. An include file can ask for the ID as `$id`.
+- `tabletest-pages.json` at the report root lists every page with its kind, ID, path, file, title
+  and status, so a site's build can join the report to its own pages. The reporter writes it in
+  every format, but not in single-file mode.
+- The same site settings as build options, so a tool that runs the reporter for a site needs no
+  sidecar file: Maven `<siteStylesheets>`, `<siteScripts>` and `<themeToggle>`, the Gradle
+  properties of the same names, and the CLI `--site-stylesheet`, `--site-script` and
+  `--theme-toggle`/`--no-theme-toggle`. An option that is set replaces the sidecar's value.
+- Build options for HTML includes. Use `--site-head`, `--site-header` and `--site-footer` on the
+  CLI or `siteHead`, `siteHeader` and `siteFooter` in Maven or Gradle. Each option replaces the
+  matching sidecar setting. Gradle tracks each include as an input.
+
+### Fixed
+
+- A table named `index` no longer replaces its class page. It gets its own file, `index-1`, as
+  two tables with one name do.
+- The CLI accepts a `--template-dir` relative to its working directory. Before, a relative
+  folder failed the run with "Prefix must be an absolute path".
+
+[GitHub Release](https://github.com/nchaugen/tabletest-reporter/releases/tag/tabletest-reporter-1.6.0)
+
+---
+
 ## 2026-11-26 — TableTest Claude Code Plugin v1.12.0
 
 

@@ -58,7 +58,7 @@ params:
   currentTableTestVersion: "1.2.3"
   currentJUnitVersion: "6.1.2"
   currentReporterVersion: "1.6.0"
-  currentFormatterVersion: "1.1.3"
+  currentFormatterVersion: "1.1.4"
   currentIntelliJVersion: "0.4.2"
   currentVSCodeVersion: "0.1.1"
   currentClaudePluginVersion: "1.12.0"
