@@ -38,8 +38,9 @@
 })();
 </script>
 <style>
-/* --paper is the spec's published page colour: Hextra's own body rule would replace it. */
-body { background: var(--paper); }
+/* --tt-paper is the spec's published page colour: Hextra's own body rule would replace it.
+   Reporter 1.6.0 names it --paper, so that name stays as the fallback. */
+body { background: var(--tt-paper, var(--paper)); }
 /* Hextra's menu button opens its sidebar, which a spec page does not have. */
 .hextra-hamburger-menu { display: none; }
 </style>
