@@ -5,6 +5,42 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-18 — TableTest Reporter 1.7.0
+
+
+### Added
+- An HTML report writes `tabletest-tokens.css` at the report root: the report's colours and type,
+  for a site's own pages. Each colour is written as `light-dark(light, dark)`, so it follows the
+  CSS `color-scheme` that the site sets from its own light/dark choice, and the `data-theme`
+  attribute of the report's theme contract. `tabletest-pages.json` names the version of the token
+  set as `"tokens": 1`. A `tokens.css.peb` in the template directory replaces the file.
+- Each HTML page names the way up to the report root as `data-report-root` on its `<html>`
+  element, such as `../../`, and `./` on the root page and in a single-file report. A site's
+  script resolves its links against it.
+- Each HTML page leaves an empty slot for a site's script to fill with its own links:
+  `page-links` at the end of the masthead of a table or class page, and `index-links` after the
+  masthead of a folder page. A single-file report has the same slots in its sections. An empty slot
+  takes no space.
+- The report's stylesheet styles a published link box, `<aside class="site-links">` with a
+  heading, links, and an optional picture and detail for each link, so the links a site adds look
+  like the rest of the page.
+
+### Changed
+- The custom properties that hold the report's colours and type now carry the prefix `--tt-`, such
+  as `--tt-paper` and `--tt-accent`. The report reads only these names, so a site whose stylesheet
+  sets its own `--accent` or `--paper` no longer restyles the report. The names without the prefix
+  still hold the same values for a site's rule that reads them. They are deprecated and go in 2.0.
+
+### Fixed
+- The reporter writes the YAML for a `@QuarkusTest` class on Quarkus 3.22 and later. These versions
+  load the test class and its annotations in a class loader of their own, and the reporter looked
+  for its annotations by class, so it found none and the test class was missing from the report.
+  The reporter now finds `@TableTest`, `@Description`, `@Scenario` and `@ColumnRole` by name.
+
+[GitHub Release](https://github.com/nchaugen/tabletest-reporter/releases/tag/tabletest-reporter-1.7.0)
+
+---
+
 ## 2026-12-08 — TableTest Formatter 1.1.4
 
 ### Changed

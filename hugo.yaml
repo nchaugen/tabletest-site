@@ -57,7 +57,7 @@ params:
 
   currentTableTestVersion: "1.2.3"
   currentJUnitVersion: "6.1.2"
-  currentReporterVersion: "1.6.0"
+  currentReporterVersion: "1.7.0"
   currentFormatterVersion: "1.1.4"
   currentIntelliJVersion: "0.4.2"
   currentVSCodeVersion: "0.1.1"
