@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-HUGO_CONFIG="$SCRIPT_DIR/../hugo.yaml"
+HUGO_CONFIG="${HUGO_CONFIG:-$SCRIPT_DIR/../hugo.yaml}"
 
 # shellcheck source=scripts/releases.sh
 source "$SCRIPT_DIR/releases.sh"
@@ -26,6 +26,12 @@ newest_release() {
         latest_release "$repo" "$prefix" | awk -v repo="$repo" -F'\t' '{print $2 "\t" $1 "\t" repo}'
     done | sort | tail -1
 }
+
+# A site without a banner announces nothing, so nothing can be stale.
+if ! grep -q '^  banner:' "$HUGO_CONFIG"; then
+    echo "No banner is declared, so there is nothing to check."
+    exit 0
+fi
 
 key=$(banner_key)
 announced=$(banner_version)

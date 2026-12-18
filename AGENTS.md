@@ -70,4 +70,5 @@ Slack, LinkedIn and X read the Open Graph tags in the page head.
   the banner announces something other than the newest release, or when its `key` does not carry
   the announced version. Hextra stores the dismissal under that key, so a message that changes
   under an unchanged key never reaches a reader who dismissed the one before it.
+  A site with no banner passes: comment the whole `banner:` block out to switch it off.
 - Omit the `Co-Authored-By` attribution footer in commits.
