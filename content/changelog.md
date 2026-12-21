@@ -5,6 +5,29 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-21 — TableTest Claude Code Plugin v1.13.0
+
+
+### Changed
+
+- **All skills**: A new rule, *Choose the Input Columns by What Decides the Result*. An input column is something the rule reads to decide the result: the situation the row starts in, the action the user takes, or the data the rule judges. A scenario name that states what decides the row, where no column does, is the sign of a wrong column. In tabletest-swift the rule replaces the section of the same name at the end of the reference
+- **All skills**: A situation or an action named in domain words (`intensive care`, `stops the drug`) is a concrete value, not an abstract label
+- **All skills**: An outcome that is the same in every row is a claim that the varied input does not decide it. The table keeps a row where the outcome differs, or states the claim as one row with a value set. In tabletest-swift this replaces the passage on a rejection that leaves the state unchanged
+- **tabletest, spec-by-example, table-driven-testing**: A scenario name says where its row stands against the rule. The skills name three faults (a word of an expectation cell, a generic label, a repeat of the input cells), as tabletest-swift does
+- **All skills**: The rules name the place for conversion code in each skill's own terms: a `@TypeConverter` method in tabletest, a conversion conformance or a member of the cell's own type in tabletest-swift
+- **tabletest, spec-by-example, table-driven-testing**: The example of *Test Rules, Not Arithmetic* shows its limit as a column
+- **tabletest-swift**: A conversion loses no case. The number of cases rises with the rows that crossing the input columns adds, and the answer explains each change of the number
+
+### Fixed
+
+- **spec-by-example, table-driven-testing**: A doubled article in *Assume the Table Is Published*
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.13.0)
+
+---
+
 ## 2026-12-18 — TableTest Reporter 1.7.0
 
 
