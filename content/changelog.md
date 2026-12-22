@@ -5,6 +5,25 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-21 — TableTest Claude Code Plugin v1.14.0
+
+
+### Changed
+
+- **tabletest-swift**: The body of a table test reads every column. Swift does not warn about a parameter that the body never reads, so a wrong cell in such a column does not fail the test. The quality checks have a line for this
+- **tabletest-swift**: A cell may hold the app's own word for a value, for a report that people who do not read Swift read. A `TableTextDecodable` conformance in the test target finds the value through the app and lists no case by hand
+- **tabletest-swift**: A short label that names one case, such as `Ready to serve`, may be the cell of such a report. A sentence, or a text with a number or a date in it, stays wording: the table tests its key and its data
+- **tabletest-swift**: A rule that a reader of the report needs is a table, also with one or two rows. An exported report shows the tables only. A single rejection is a table with the last accepted case beside the rejected case, not a plain `@Test` with `#expect(throws:)`
+- **tabletest-swift**: A limit that stops an operation gets a table of its own. The title states the limit, and the rows stand above the limit, at it and past it
+- **tabletest-swift**: A reporting build (`TABLETEST_REPORTING`) adds one test, "TableTest manifest", to each table. The skill says how to compare the counts of two runs
+- **tabletest-swift**: The install snippet names tabletest-swift 0.4.0. In that release an app type named `Table`, `Row` or `Cell` is no longer ambiguous in a test file, a one-word title no longer hides an app type of the same name, and a table with no title takes a title from its function name
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.14.0)
+
+---
+
 ## 2026-12-21 — TableTest Claude Code Plugin v1.13.0
 
 
