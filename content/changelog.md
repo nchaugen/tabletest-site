@@ -5,6 +5,65 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-22 — TableTest Reporter 1.8.0
+
+
+### Added
+- A description can use a small part of Markdown, such as lists, code, emphasis and links, in every
+  format. A description that already holds such marks looks different. See
+  [Markdown in a description](https://github.com/nchaugen/tabletest-reporter#markdown-in-a-description).
+- The report shows a scenario with a known issue apart from a broken one, with its reason. Mark a row
+  with a `// @known-issue: reason` comment on the line above it. It needs tabletest-junit 1.3.0 or
+  tabletest-swift 0.5.0.
+- The report shows the table of a `@Disabled` method, with its rows skipped and the reason. Before, it
+  was missing. A table in a disabled class is still missing.
+
+### Changed
+- **Breaking:** Update your own template if it lists broken scenarios by `result.passed`: it now lists
+  skipped ones too. Test `result.status == 'failed'` instead.
+- The report shows a skipped scenario apart from a broken one, with the reason for the skip. A page
+  with a skipped scenario and no broken one has the status `skip` in `tabletest-pages.json`.
+- Every table gets pass and fail indicators, also a table with no scenario column or with two rows
+  of the same scenario name.
+- The YAML files follow version 1 of the report format in
+  [tabletest-spec](https://github.com/nchaugen/tabletest-spec). The reporter refuses files of a
+  later version.
+- An AsciiDoc report writes `@Lines` and `@NamedLines` cells as literal blocks, so the lines show as
+  you wrote them.
+
+### Fixed
+- **Breaking:** A page address keeps letters that have no ASCII form: `HTTP запрос` gives
+  `http-запрос`, not `http`. `Satır` gives `satir`, not `satr`. Pages with such names move.
+- **Breaking:** A test class with tables only in a `@Nested` class gets a normal class page. Its
+  address moves, for example from `OrderTest/` to `order-test/`. Update a `publish:` path that names it.
+- **Breaking:** A camel case name also splits at rare capitals such as `𝐂`. Pages with such names move
+  and get a new title.
+- Text such as `Map<Integer, Integer>` in a description shows in full on a Markdown page.
+- A table below another source of test cases, such as `@MethodSource`, no longer shows wrong pass and
+  fail indicators. It shows none: put `@TableTest` first to get them.
+- A broken scenario with no failure message shows no empty block below its name.
+- A printed table has whole lines below its first column and its header.
+- The CLI jar carries the licences of the Pebble and commonmark-java code it bundles.
+
+[GitHub Release](https://github.com/nchaugen/tabletest-reporter/releases/tag/tabletest-reporter-1.8.0)
+
+---
+
+## 2026-12-22 — TableTest 1.3.0
+
+### Added
+- Mark a row as a known issue with a `// @known-issue: reason` comment on the line above it. The row does not fail the build while it fails, and fails the test when it passes. See [Known Issues](https://github.com/nchaugen/tabletest/blob/main/USERGUIDE.md#known-issues)
+### Changed
+- The parse error for an unquoted `|` inside a list, set or map now names the pipe and says to quote the value
+### Fixed
+- A `@TypeConverter` method that returns `Object` now converts the values of `Object` parameters, also inside collections such as `Map<String, Object>`. Before, it was ignored. See [Converting Values of Type Object](https://github.com/nchaugen/tabletest/blob/main/USERGUIDE.md#converting-values-of-type-object)
+- When a `@TypeConverter` method returns `null`, the test now gets `null`. Before, the built-in conversion took over. If your converter relied on that, parse the value in the converter
+- A set in the column of a `Collection` parameter, such as `Collection<String>`, now reaches the test as one set. Before, the conversion failed
+
+[GitHub Release](https://github.com/nchaugen/tabletest/releases/tag/tabletest-junit-1.3.0)
+
+---
+
 ## 2026-12-21 — TableTest Claude Code Plugin v1.14.0
 
 

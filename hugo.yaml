@@ -55,9 +55,9 @@ params:
     A Java test method with a @TableTest table. The table has a Scenario, Year and Is
     Leap Year? column, and one row for each leap year rule.
 
-  currentTableTestVersion: "1.2.3"
+  currentTableTestVersion: "1.3.0"
   currentJUnitVersion: "6.1.2"
-  currentReporterVersion: "1.7.0"
+  currentReporterVersion: "1.8.0"
   currentFormatterVersion: "1.1.4"
   currentIntelliJVersion: "0.4.2"
   currentVSCodeVersion: "0.1.1"
