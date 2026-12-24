@@ -5,6 +5,44 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-23 — TableTest IntelliJ Plugin v0.5.1
+
+### Added
+
+- A known-issue marker (`// @known-issue: reason`) and the row it marks are highlighted. The colours are on the TableTest colour settings page.
+- A known-issue marker that is not directly above a data row is reported as an error, and the formatter leaves such a table unchanged.
+- A repeated map key, a row with another number of cells than the header row, and `[ ]` or `{ }` with a space inside are reported as errors. The formatter leaves such a table unchanged.
+
+### Fixed
+
+- A map key with a space (`[first name: Ada]`), a quoted header (`'a|b'`), and a table that ends at the closing `"""` no longer show an error, and the table is formatted.
+- Formatting no longer adds spaces to the rows of a Java string array when its table has an error.
+- Moving a row up or down takes its known-issue marker with it. Previously the marker stayed behind and marked another row.
+- The colour of comments can be changed on the TableTest colour settings page.
+
+[GitHub Release](https://github.com/nchaugen/tabletest-intellij/releases/tag/v0.5.1)
+
+---
+
+## 2026-12-23 — TableTest VS Code v0.2.0
+
+### Added
+
+- A known-issue marker (`// @known-issue: reason`) and the row it marks are highlighted. Change the colour of the line under the row with `tabletest.knownIssueRow` in `workbench.colorCustomizations`.
+- A known-issue marker that is not directly above a data row gives a warning, and the formatter leaves such a table unchanged.
+- A repeated map key, a blank header, text after a closing quote, and a row with another number of cells than the header row give a warning. The formatter leaves such a table unchanged.
+
+### Fixed
+
+- A map key with a space (`[first name: Ada]`), and a quote or a bracket inside an element (`[d'Yquem]`), no longer give a warning, and the table is formatted.
+- A table with one column is now checked, highlighted and formatted.
+- Columns line up beside Tangut, combined Hangul letters and soft hyphens.
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-vscode/releases/tag/v0.2.0)
+
+---
+
 ## 2026-12-22 — TableTest Reporter 1.8.0
 
 

@@ -59,8 +59,8 @@ params:
   currentJUnitVersion: "6.1.2"
   currentReporterVersion: "1.8.0"
   currentFormatterVersion: "1.1.4"
-  currentIntelliJVersion: "0.4.2"
-  currentVSCodeVersion: "0.1.1"
+  currentIntelliJVersion: "0.5.1"
+  currentVSCodeVersion: "0.2.0"
   currentClaudePluginVersion: "1.14.0"
 
   navbar:
