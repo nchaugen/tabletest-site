@@ -5,6 +5,38 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-27 — TableTest Claude Code Plugin v1.16.0
+
+
+### Changed
+
+- **tabletest**: A row that the code still gets wrong stays in its table with the right result, below a `// @known-issue` comment with a reason. The build stays green, and the test fails when the fault is fixed
+- **tabletest**: The install snippets name tabletest-junit 1.3.0, the release that has the marker. The skill raises an earlier version in the build file when a table marks a known issue
+- **tabletest**: Tables are formatted with tabletest-formatter 1.1.4 (was 1.1.2). A set keeps an element written twice, a file keeps its CRLF line endings, and a column with emoji stays aligned
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.16.0)
+
+---
+
+## 2026-12-27 — TableTest Claude Code Plugin v1.15.0
+
+
+### Changed
+
+- **tabletest-swift**: A row that the code still gets wrong stays in its table with the right result, below a `// @known-issue` comment with a reason. The run stays green, and the test fails when the fix is in. The skill no longer writes a second test with `withKnownIssue` for such a row
+- **tabletest-swift**: A list cell that holds the lines of a text gets `@ColumnRole(.lines)` on its parameter, so that a report shows one block of text. The skill lists the three roles
+- **tabletest-swift**: An enum whose raw values are storage keys reads its case names through one line in the test target, `extension WasteStream: TableValueDecodable {}`. The skill no longer writes a lookup for such an enum
+- **tabletest-swift**: The doc comment of a suite type holds only what is true for each of its tables. A fixture that one table uses is in the doc comment of that table
+- **tabletest-swift**: The install snippet names tabletest-swift 0.5.0, the release that has the marker and the column roles
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.15.0)
+
+---
+
 ## 2026-12-23 — TableTest IntelliJ Plugin v0.5.1
 
 ### Added

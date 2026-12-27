@@ -61,7 +61,7 @@ params:
   currentFormatterVersion: "1.1.4"
   currentIntelliJVersion: "0.5.1"
   currentVSCodeVersion: "0.2.0"
-  currentClaudePluginVersion: "1.14.0"
+  currentClaudePluginVersion: "1.16.0"
 
   navbar:
     displayTitle: true
