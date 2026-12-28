@@ -5,6 +5,20 @@ toc: false
 
 Changes across the TableTest ecosystem, sorted newest first.
 
+## 2026-12-28 — TableTest Claude Code Plugin v1.17.0
+
+
+### Changed
+
+- **tabletest-swift**: This skill now takes every Swift project, not only a project that has TableTest. It adds [TableTest for Swift](https://github.com/nchaugen/tabletest-swift) to the test target of a Swift package and says so, and gives the menu steps for an Xcode project
+- **table-driven-testing**: Swift goes to the `tabletest-swift` skill. To keep `@Test(arguments:)`, say that the project takes no new dependencies, in the request or in `CLAUDE.md`
+
+
+
+[GitHub Release](https://github.com/nchaugen/tabletest-claude-plugin/releases/tag/v1.17.0)
+
+---
+
 ## 2026-12-27 — TableTest Claude Code Plugin v1.16.0
 
 
